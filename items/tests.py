@@ -1,3 +1,83 @@
 from django.test import TestCase
+from django.contrib.auth import get_user_model
+from datetime import date
 
-# Create your tests here.
+from .models import Item
+
+User = get_user_model()
+
+
+class ItemModelTest(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="teststudent",
+            password="testpassword123"
+        )
+
+    # Test 1: Create a lost item
+    def test_create_lost_item(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Pink Backpack",
+            description="Pink backpack with textbooks.",
+            report_type="lost",
+            location="Stedman Cafe",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(item.name, "Pink Backpack")
+        self.assertEqual(item.report_type, "lost")
+        self.assertEqual(item.created_by, self.user)
+
+    # Test 2: Create a found item
+    def test_create_found_item(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Water Bottle",
+            description="Blue water bottle.",
+            report_type="found",
+            location="Library",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(item.report_type, "found")
+
+    # Test 3: Verify default item status
+    def test_default_item_status(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Laptop",
+            description="Silver laptop.",
+            report_type="lost",
+            location="Student Center",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(item.status, "open")
+
+    # Test 4: Verify optional time can be empty
+    def test_item_time_is_optional(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Keys",
+            description="Set of keys.",
+            report_type="found",
+            location="Parking Lot",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertIsNone(item.time_lost_or_found)
+
+    # Test 5: Verify item string representation
+    def test_item_string_representation(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Pink Backpack",
+            description="Pink backpack.",
+            report_type="lost",
+            location="Library",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(str(item), "Pink Backpack")
