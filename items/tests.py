@@ -81,3 +81,49 @@ class ItemModelTest(TestCase):
         )
 
         self.assertEqual(str(item), "Pink Backpack")
+
+    
+    # Test 6: Verify item description is saved correctly
+    def test_item_description(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Student ID",
+            description="UNO student identification card.",
+            report_type="lost",
+            location="Library",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(
+            item.description,
+            "UNO student identification card."
+        )
+
+    # Test 7: Verify item location is saved correctly
+    def test_item_location(self):
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Phone",
+            description="Black phone.",
+            report_type="found",
+            location="Stedman Cafe",
+            date_lost_or_found=date.today()
+        )
+
+        self.assertEqual(item.location, "Stedman Cafe")
+
+    # Test 8: Verify item date is saved correctly
+    def test_item_date(self):
+        today = date.today()
+
+        item = Item.objects.create(
+            created_by=self.user,
+            name="Notebook",
+            description="Blue notebook.",
+            report_type="lost",
+            location="Library",
+            date_lost_or_found=today
+        )
+
+        self.assertEqual(item.date_lost_or_found, today)
+
